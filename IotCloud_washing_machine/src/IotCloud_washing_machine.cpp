@@ -49,10 +49,10 @@ Device device(IOTCLOUD_FW_VERSION, IOTCLOUD_MODEL_NUM);
 NOTIFIER notifier("002_N", "Washing Machine", "{}");
 constexpr char RUNNING_NOTIFICATION_PAYLOAD[] =
     "iotcloud-notification-v1:{\"title\":\"Lavadora en marcha\","
-    "\"body\":\"La lavadora ha comenzado un ciclo\",\"critical\":true}";
+    "\"body\":\"La lavadora ha comenzado un ciclo\",\"critical\":true,\"announce\":true}";
 constexpr char DONE_NOTIFICATION_PAYLOAD[] =
     "iotcloud-notification-v1:{\"title\":\"Lavado terminado\","
-    "\"body\":\"El ciclo de lavado ha terminado\",\"critical\":true}";
+    "\"body\":\"El ciclo de lavado ha terminado\",\"critical\":true,\"announce\":true}";
 
 uint32_t last_measurement_ms = 0;
 int previous_ldr_value = 0;
