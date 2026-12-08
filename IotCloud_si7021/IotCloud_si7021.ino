@@ -15,8 +15,7 @@ void setup(void)
 {
     Serial.begin(115200);
 
-    my_device.add_sensor(new IotCloud_T_H("001_T", "Temperature", "{\"engUnits\": \"\xB0"
-                                                                  "C\", \"stringFormat\": \"#0.0\"}",
+    my_device.add_sensor(new IotCloud_T_H("001_T", "Temperature", "{\"engUnits\": \"\\u00b0C\", \"stringFormat\": \"#0.0\"}",
                                           &sensor.temperature));
     my_device.add_sensor(new IotCloud_T_H("001_H", "Humidity", "{\"engUnits\": \"%\", \"stringFormat\": \"#0\"}", &sensor.humidity));
     my_device.add_sensor(new IotCloud_Wifi_RSSI("WifiStrength", "WifiStrength"));

@@ -10,8 +10,7 @@ IOTCLOUD_DS18B20::IOTCLOUD_DS18B20(
                                            1,
                                            true,
                                            "analog",
-                                           "{\"engUnits\": \"\xB0"
-                                           "C\", \"stringFormat\": \"0.0\"}")
+                                           "{\"engUnits\": \"\\u00b0C\", \"stringFormat\": \"0.0\"}")
 {
 
     _ds18b20 = new DS18B20(one_wire_bus);
