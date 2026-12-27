@@ -29,6 +29,10 @@ if [ "$#" -lt 2 ] || [ "$#" -gt 3 ]; then
 fi
 
 server_alias="${OTA_SERVER_ALIAS:-csm-server}"
+ssh_options=(-o ConnectTimeout=8)
+if [[ "${OTA_SSH_DIRECT:-}" == 1 ]]; then
+  ssh_options+=(-o BatchMode=yes -o ControlPath=none)
+fi
 internal_api_service="${OTA_INTERNAL_API_SERVICE:-api-internal}"
 internal_api_url="${OTA_INTERNAL_API_URL:-http://localhost:8001}"
 model_num="$1"
@@ -73,7 +77,7 @@ fi
 # The body goes through stdin (ssh -> docker exec -i -> curl --data-binary @-)
 # so it needs no shell quoting on the way.
 release_response="$({
-  ssh "$server_alias" \
+  ssh "${ssh_options[@]}" "$server_alias" \
     "attempt=0; api_container_id=''; while [ \"\$attempt\" -lt 10 ]; do api_container_id=\$(docker ps --filter 'label=com.docker.compose.service=$internal_api_service' --filter 'health=healthy' --format '{{.ID}}' | head -n 1); [ -n \"\$api_container_id\" ] && break; attempt=\$((attempt + 1)); sleep 2; done; if [ -z \"\$api_container_id\" ]; then echo 'No healthy $internal_api_service container found' >&2; exit 1; fi; docker exec -i \"\$api_container_id\" sh -c 'curl --fail-with-body --silent --show-error --request POST --header \"Content-Type: application/json\" --header \"X-M2M-Token: \$M2M_TOKEN\" --data-binary @- \"$internal_api_url$api_path\"'" \
     <<< "$body"
 } 2>&1)" || {

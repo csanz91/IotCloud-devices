@@ -96,7 +96,7 @@ Each firmware README gives the board target, manufacturer where known, build and
 | [Cocina LD2410 light controller](IotCloud_ld2410_TH10/README) | `ESP8266_LD2410_TH10` | ESP8285 | Madrid `807d3a32-e1a5` |
 | [Salon LD2410 and light sensor](IotCloud_ld2410_light/README) | `ESP8266_LD2410_LIGHT` | ESP8266 | Madrid `bcddc224-879f` |
 | [Salon Central LD2410 light controller](IotCloud_ld2410_salon_central/README) | `ESP8266_LD2410_SALON_CENTRAL` | ESP8266 | Madrid `2cf4327a-732c` |
-| [Yeah! RGB letter lamp](IotCloud_letters_lamp/README.md) | `RGB_RAINBOW` | ESP8266 | Madrid `2cf43279-f454` (inferred) |
+| [Yeah! RGB letter lamp](IotCloud_letters_lamp/README.md) | `RGB_RAINBOW` | ESP8266 | Madrid `2cf43279-f454` |
 | [Madrid heating relay](IotCloud_madrid_thermostat/README.md) | `MADRID_SUBSENSOR_THERMOSTAT` | ESP8266 | Madrid `cc50e30a-1d4c` |
 | [Teruel main door controller](IotCloud_puerta_principal/README.md) | `PUERTA_PRINCIPAL` | ESP8266 | Teruel `cc50e356-892d` |
 | [Teruel SONOFF Dual R2 blinds controller](IotCloud_sonoff_dual_r2/README) | `SONOFF_DUAL_R2` | ESP8285 | Teruel `dc4f2297-577e` |
@@ -381,6 +381,52 @@ Multi-sensor office environment monitor.
 5. Upload to your device
 
 ### OTA Releases
+
+For a Madrid rollout, start with the live preview. It compares the source
+versions with PostgreSQL and checks the active EMQX sessions for the device IDs
+in [the Madrid manifest](tools/madrid_ota_targets.json). The Espruino Salon relay
+is outside the rollout scope.
+
+```sh
+python3 tools/madrid_ota.py
+python3 tools/madrid_ota.py --bump-patch             # preview a patch bump
+python3 -u tools/madrid_ota.py --apply              # deploy configured versions
+python3 -u tools/madrid_ota.py --verify             # check configured versions and health
+python3 tools/madrid_ota.py --audit-library 1.3.0    # check the library on every live manifest device
+```
+
+Repeat `--device <registry-id>` to limit the scope. Add `--bump-patch` to
+`--apply` when generating new versions. That writes the versions to the
+selected projects' `platformio.ini` files. If interrupted, resume using those
+configured versions. The script checks every build before sending updates.
+Start with one device and use `--batch-size N` for subsequent batches. It checks
+the running version and two health reports on the same MQTT session for each
+device in the batch before proceeding. ESP32 devices also report image confirmation.
+Allow about five minutes of health observation per batch. The
+[`madrid-ota` skill](.agents/skills/madrid-ota/SKILL.md) covers this workflow.
+The library audit exits nonzero if any selected device lacks a matching
+report from its active MQTT session.
+
+PlatformIO needs a writable package cache. In a restricted session, point
+`PLATFORMIO_CORE_DIR` at a writable copy of the installed core cache. The
+ESP8266 and ESP32 toolchains use different versions of some packages.
+
+#### Madrid devices on older libraries
+
+IotCloud Arduino libraries before 1.3.0 receive OTA requests on the model
+topic. The broker delivers these requests to currently connected legacy
+devices. Before sending one, compare every registry row for the model across
+all locations with the approved Madrid IDs. Check the active subscribers to
+`v1/ota/update/<model>` using `emqx ctl subscriptions list` on `csm-server`.
+Proceed when every affected ID is in scope and the legacy device is connected
+and subscribed.
+
+Use `tools/deploy_ota.sh <model> <version>` for an existing image verified on
+the same hardware. For a new image, use PlatformIO's `prepare_ota` size check
+with `OTA_PREPARE_OUTPUT`, then `tools/upload_ota.sh --immutable <image> <model>
+<version>`. After the device reconnects, run `--verify --device <id>` and
+`--audit-library 1.3.0 --device <id>`. If OTA reports a certificate error, see
+`IotCloud2/docs/legacy-ota-certificate-recovery.md`.
 
 Projects that extend `ota_template` get an `upload_remote` target
 (`pio run -t upload_remote`), which uploads the image and deploys it to every

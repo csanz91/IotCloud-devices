@@ -1,0 +1,10 @@
+---
+name: madrid-ota
+description: Plan and deploy Madrid OTA releases, verify firmware health, and audit the running Arduino library across the Madrid manifest.
+---
+
+1. Run `python3 tools/madrid_ota.py` from the repository root. The manifest defines the Madrid scope. Use repeatable `--device <registry-id>` for a canary or subset. For a library upgrade, run `--audit-library <version>` to account for every device, including offline and legacy entries.
+2. Use the configured version when it identifies the intended build. Preview `--bump-patch` when the user requests a patch or a live test from already installed source versions. Start with one reachable device, run `python3 -u tools/madrid_ota.py --apply` with the previewed options, and wait for its health gate before widening. Use the remaining IDs and `--batch-size 4` for a fleet rollout. The script checks the build and running version, two health reports on the same MQTT session, and ESP32 image confirmation. It finishes observing dispatched devices before advancing or stopping.
+3. When a device is offline, ask for it to be brought online while the reachable rollout continues. For devices on pre-1.3.0 libraries, read [Madrid devices on older libraries](../../../README.md#madrid-devices-on-older-libraries) and check the model's full registry and broker scope before a model-topic release. Match the archived image to a healthy same-model device when reusing a release.
+4. If a rollout stops, report the device, target and observed error. Resume with `--apply` and the existing configured versions. Use `--verify --device <registry-id>` for read-only follow-up. For live messages, connect with `ssh csm-server` and run `msub 'v1/<location-id>/<registry-id>/#'` using the IDs in the manifest. Read OTA event history in PostgreSQL when earlier messages matter.
+5. Keep monitoring until the rollout and its verification finish. Report which firmware versions passed. For a library target, finish with `--audit-library <version>` and report its exact confirmed count and each remaining blocker.

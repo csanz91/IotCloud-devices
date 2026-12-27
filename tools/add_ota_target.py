@@ -2,6 +2,7 @@ import os
 import re
 import gzip
 import importlib.util
+import shutil
 from glob import glob
 
 # --- FIX 1: Make VS Code Happy ---
@@ -235,13 +236,7 @@ def _discover_model_and_version(project_dir: str, src_dir: str):
     return model_num, version
 
 
-def run_remote_upload(*args, **kwargs):
-    print(f"Executing Remote Upload for: {device_name}")
-
-    project_dir = env.subst("$PROJECT_DIR")
-    src_dir = env.subst("$PROJECT_SRC_DIR")
-    repo_dir = os.path.abspath(os.path.join(project_dir, ".."))
-
+def _prepare_ota_image(strict=False):
     # ESP8266 builds reliably produce firmware.bin (PROGNAME can vary and cause
     # the pre-target dependency check to fail if we use ${PROGNAME}.bin).
     image_path = str(env.subst("$BUILD_DIR/firmware.bin"))
@@ -249,19 +244,48 @@ def run_remote_upload(*args, **kwargs):
 
     result, reason = _check_ota_size(image_path, os.path.getsize(firmware_path))
     if result is None:
+        if strict:
+            print(f"ERROR: OTA size could not be checked ({reason}).")
+            raise SystemExit(2)
         print(f"WARNING: OTA size not checked ({reason}).")
     else:
         print(result.message())
         if not result.fits:
             # The ESP8266 estimate can be wrong when the device runs a smaller
             # build; `custom_ota_size_check = warn` lets such an upload through.
-            if (_get_first_project_option("custom_ota_size_check") or "").lower() == "warn":
+            if not strict and (_get_first_project_option("custom_ota_size_check") or "").lower() == "warn":
                 print("WARNING: image may not fit; uploading anyway (custom_ota_size_check = warn).")
             else:
                 print("ERROR: the device can't accept this image. Not uploading.")
-                print("If the device runs a smaller build, set custom_ota_size_check = warn.")
+                if not strict:
+                    print("If the device runs a smaller build, set custom_ota_size_check = warn.")
                 raise SystemExit(2)
 
+    return firmware_path
+
+
+def prepare_remote_upload(*args, **kwargs):
+    output = os.environ.get("OTA_PREPARE_OUTPUT")
+    if not output:
+        print("ERROR: Set OTA_PREPARE_OUTPUT to the destination for the prepared image.")
+        raise SystemExit(2)
+    model, version = _discover_model_and_version(
+        env.subst("$PROJECT_DIR"), env.subst("$PROJECT_SRC_DIR"),
+    )
+    if (os.environ.get("OTA_PREPARE_MODEL", model), os.environ.get("OTA_PREPARE_VERSION", version)) != (model, version):
+        print(f"ERROR: The build reports {model} {version}; expected the planned model and version.")
+        raise SystemExit(2)
+    shutil.copyfile(_prepare_ota_image(strict=True), output)
+    print(f"Prepared OTA image: {output}")
+
+
+def run_remote_upload(*args, **kwargs):
+    print(f"Executing Remote Upload for: {device_name}")
+
+    project_dir = env.subst("$PROJECT_DIR")
+    src_dir = env.subst("$PROJECT_SRC_DIR")
+    repo_dir = os.path.abspath(os.path.join(project_dir, ".."))
+    firmware_path = _prepare_ota_image()
     uploader_script = os.path.abspath(os.path.join(repo_dir, "tools", "upload_ota.sh"))
 
     model_num, version = _discover_model_and_version(project_dir, src_dir)
@@ -284,10 +308,20 @@ def run_remote_upload(*args, **kwargs):
     else:
         print("Deploying to every device of the model (set OTA_TARGET for a staged rollout).")
 
-    env.Execute(cmd)
+    result = env.Execute(cmd)
+    if result:
+        raise SystemExit(result)
 
 
 env.AddPostAction("$BUILD_DIR/${PROGNAME}.bin", _report_ota_size)
+
+env.AddCustomTarget(
+    "prepare_ota",
+    "$BUILD_DIR/firmware.bin",
+    prepare_remote_upload,
+    title="Prepare OTA",
+    description="Check OTA size and copy the image to OTA_PREPARE_OUTPUT without deploying",
+)
 
 # Register the custom target
 env.AddCustomTarget(
