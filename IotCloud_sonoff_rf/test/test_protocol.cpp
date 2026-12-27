@@ -45,8 +45,13 @@ int main() {
     rf::Signal reference; reference.sync = 8000; reference.low = 300;
     reference.high = 900; reference.code = 123;
     rf::Signal value = reference;
-    value.low = 375; assert(rf::matches(value, reference));
-    value.low = 376; assert(!rf::matches(value, reference));
+    value.low = 405; assert(rf::matches(value, reference));
+    value.low = 406; assert(!rf::matches(value, reference));
+    value = reference; value.high = 1215; assert(rf::matches(value, reference));
+    value.high = 1216; assert(!rf::matches(value, reference));
+    value = reference; value.sync = 3500; assert(rf::matches(value, reference));
+    value.sync = 16000; assert(rf::matches(value, reference));
+    value.sync = 0; assert(!rf::matches(value, reference));
     value = reference; ++value.code; assert(!rf::matches(value, reference));
     value = reference; value.sync = 0; assert(!value.valid());
     rf::Filter door, other;

@@ -99,6 +99,20 @@ int main() {
     frame(bridge, 1906529); frame(bridge, 123); frame(bridge,1906529,800);
     assert(eventCount()==0);
     frame(bridge,1906529); assert(eventCount()==1);
+    // Throttled status refresh exposes rejected signal details and updated counters.
+    const size_t statusBeforeFlush = statusCount();
+    testNow += 10000; bridge.poll();
+    assert(statusCount() == statusBeforeFlush + 1);
+    assert(latest(mqtt,"status")["published"] == 1);
+    assert(latest(mqtt,"status")["rejected"] == 1);
+    assert(latest(mqtt,"status")["last_rejected"]["reason"] == "timing_mismatch");
+    assert(latest(mqtt,"status")["last_rejected"]["code"] == 1906529);
+    assert(latest(mqtt,"status")["last_rejected"]["low"] == 800);
+    // list also refreshes retained status immediately.
+    const size_t statusBeforeList = statusCount();
+    command(mqtt, "list");
+    expect(mqtt, "listed");
+    assert(statusCount() == statusBeforeList + 1);
     assert(latest(mqtt,"event")["sequence"] == 1);
     assert(latest(mqtt,"event")["protocol_version"] == 1);
     assert(latest(mqtt,"event")["boot_id"] == latest(mqtt,"status")["boot_id"]);

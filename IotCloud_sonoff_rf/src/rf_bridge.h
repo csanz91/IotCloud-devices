@@ -24,12 +24,19 @@ class RfBridge : public BaseSensor {
     uint32_t transmittedAt_ = 0;
     uint32_t received_ = 0, unknown_ = 0, rejected_ = 0, published_ = 0;
     uint32_t transmitted_ = 0, suppressed_ = 0;
+    rf::Signal lastRejectedSignal_;
+    const char *lastRejectedReason_ = nullptr;
+    uint32_t lastRejectedAt_ = 0;
+    uint32_t lastStatusAt_ = 0;
+    bool hasPublishedStatus_ = false, statusDirty_ = false;
     char bootId_[17] = {};
     char learningSessionId_[65] = {};
     uint32_t eventSequence_ = 0, registryRevision_ = 0, snapshotSequence_ = 0;
     void sendCode(const rf::Signal &signal);
     void publish(const char *endpoint, JsonDocument &doc, bool retained = false);
     void status();
+    void markStatusDirty(uint32_t now);
+    void recordRejected(const rf::Signal &signal, const char *reason, uint32_t now);
     void result(const char *operation, const char *state, const char *requestId = nullptr,
                 const char *delivery = nullptr);
     void list();

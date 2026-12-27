@@ -14,8 +14,13 @@ inline bool near(uint16_t value, uint16_t reference, uint8_t tolerance = 25) {
     return reference && delta * 100 <= uint32_t(reference) * tolerance;
 }
 inline bool matches(const Signal &value, const Signal &reference) {
-    return value.code == reference.code && near(value.sync, reference.sync) &&
-           near(value.low, reference.low) && near(value.high, reference.high);
+    // Stock iTead RF MCU sync gaps are often cut short by 433 MHz noise/AGC
+    // spikes during the ~15 ms silence while bit timings decode cleanly.
+    // Match exact 24-bit code and low/high pulse widths (±35%); sync > 0 is
+    // checked by Signal::valid().
+    return value.valid() && reference.valid() &&
+           value.code == reference.code &&
+           near(value.low, reference.low, 35) && near(value.high, reference.high, 35);
 }
 struct Frame { uint8_t action = 0; Signal signal; };
 

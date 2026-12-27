@@ -8,6 +8,7 @@ constexpr const char *REGISTRY = "/rf-devices.json";
 constexpr const char *TEMP = "/rf-devices.tmp";
 constexpr uint32_t LEARN_MS = 60000;
 constexpr uint32_t TRANSMIT_ECHO_MS = 1000;
+constexpr uint32_t STATUS_THROTTLE_MS = 10000;
 void signalJson(JsonObject json, const rf::Signal &signal) {
     json["code"] = signal.code;
     json["sync"] = signal.sync;
@@ -90,7 +91,32 @@ void RfBridge::status() {
     doc["transmitted"] = transmitted_;
     doc["suppressed"] = suppressed_;
     doc["parser_errors"] = parser_.errors;
-    publish("status", doc, true);
+    if (lastRejectedReason_) {
+        JsonObject rejected = doc["last_rejected"].to<JsonObject>();
+        rejected["reason"] = lastRejectedReason_;
+        rejected["uptime_ms"] = lastRejectedAt_;
+        signalJson(rejected, lastRejectedSignal_);
+    }
+    if (_mqtt_client && _mqtt_client->isConnected()) {
+        publish("status", doc, true);
+        lastStatusAt_ = millis();
+        hasPublishedStatus_ = true;
+        statusDirty_ = false;
+    }
+}
+void RfBridge::markStatusDirty(uint32_t now) {
+    statusDirty_ = true;
+    if (_mqtt_client && _mqtt_client->isConnected() &&
+        (!hasPublishedStatus_ || uint32_t(now - lastStatusAt_) >= STATUS_THROTTLE_MS)) {
+        status();
+    }
+}
+void RfBridge::recordRejected(const rf::Signal &signal, const char *reason, uint32_t now) {
+    ++rejected_;
+    lastRejectedSignal_ = signal;
+    lastRejectedReason_ = reason;
+    lastRejectedAt_ = now;
+    markStatusDirty(now);
 }
 void RfBridge::result(const char *operation, const char *state, const char *requestId,
                       const char *delivery) {
@@ -211,7 +237,7 @@ void RfBridge::command(const char *op, const String &payload) {
     if (!requestId || !*requestId || strlen(requestId) > 64) {
         result(op, "invalid_request_id"); return;
     }
-    if (!strcmp(op, "list")) { list(); result(op, "listed", requestId); return; }
+    if (!strcmp(op, "list")) { status(); list(); result(op, "listed", requestId); return; }
     if (!strcmp(op, "initialize")) {
         if (doc["confirm"] != "ERASE_RF_REGISTRY") { result(op, "confirmation_required", requestId); return; }
         learning_ = false;
@@ -314,7 +340,7 @@ void RfBridge::command(const char *op, const String &payload) {
 }
 void RfBridge::receive(const rf::Signal &signal, uint32_t now) {
     ++received_;
-    if (!signal.valid()) { ++rejected_; return; }
+    if (!signal.valid()) { recordRejected(signal, "invalid_signal", now); return; }
     if (suppressTransmitEcho_) {
         if (uint32_t(now - transmittedAt_) <= TRANSMIT_ECHO_MS && rf::matches(signal, transmittedSignal_)) {
             ++suppressed_;
@@ -352,7 +378,10 @@ void RfBridge::receive(const rf::Signal &signal, uint32_t now) {
     for (size_t i = 0; i < count_; ++i) {
         Entry &entry = entries_[i];
         if (signal.code != entry.signal.code) continue;
-        if (!rf::matches(signal, entry.signal)) { ++rejected_; return; }
+        if (!rf::matches(signal, entry.signal)) {
+            recordRejected(signal, "timing_mismatch", now);
+            return;
+        }
         if (!entry.filter.accept(now, entry.repeats, entry.debounce)) return;
         if (!_mqtt_client || !_mqtt_client->isConnected()) return;
         JsonDocument doc;
@@ -374,6 +403,7 @@ void RfBridge::receive(const rf::Signal &signal, uint32_t now) {
         signalJson(doc.as<JsonObject>(), signal);
         publish("event", doc);
         ++published_;
+        markStatusDirty(now);
         return;
     }
     ++unknown_;
@@ -384,6 +414,10 @@ void RfBridge::poll() {
         learning_ = false;
         status();
         result("learn", "expired", learningSessionId_);
+    }
+    if (statusDirty_ && _mqtt_client && _mqtt_client->isConnected() &&
+        (!hasPublishedStatus_ || uint32_t(now - lastStatusAt_) >= STATUS_THROTTLE_MS)) {
+        status();
     }
     rf::Frame frame;
     size_t budget = 128;
