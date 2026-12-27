@@ -2,11 +2,9 @@
   "location_id": "5ca4784d931b1502f377c92d",
   "devices": {
     "92339c90259a11eca7bcf303922fb2ff": "7SEG_CLOCK",
-    "d584cea01dcb11ecb694b5c0decdfc3e": "MAD_WEATHER_STATION",
+    "4a3ed7f3100944839d7b4fdd908bd8bb": "MAD_WEATHER_STATION",
     "e9261190bebc11efb5c3d5853ddfd4d6": "Despacho",
     "c543a0805ab511f1950a651ff61dc97a": "ESP32_8Button_Keypad",
-    "1248490952df4aceb4ed2545fb096e83": "IOTORETO_PLUG",
-    "6c61c808ce404abeb7f6816c7260ad01": "IOTORETO_PLUG",
     "916b6e20708a11f09bfeb940134d3a0e": "ESP8266_LD2410",
     "dca6b2d0708c11f09bfeb940134d3a0e": "ESP8266_LD2410_TH10",
     "505635d0b2fa11efb78f611decd54098": "ESP8266_LD2410_LIGHT",
