@@ -2,9 +2,11 @@
 
 namespace
 {
+constexpr uint8_t EVT_DISCONNECTION_COMPLETE = 0x05;
 constexpr uint8_t EVT_COMMAND_COMPLETE = 0x0E;
 constexpr uint8_t EVT_COMMAND_STATUS = 0x0F;
 constexpr uint8_t EVT_LE_META = 0x3E;
+constexpr uint8_t LE_SUBEVT_CONN_COMPLETE = 0x01;
 constexpr uint8_t LE_SUBEVT_ADV_REPORT = 0x02;
 
 constexpr uint8_t AD_TYPE_MANUFACTURER = 0xFF;
@@ -110,6 +112,14 @@ bool ble_hci_parse_event(const uint8_t *pkt, size_t len, BleHciEventInfo &info,
 
     switch (code)
     {
+    case EVT_DISCONNECTION_COMPLETE: // status, handle (2), reason
+        if (params_len < 4)
+            return false;
+        info.disconnect_complete = true;
+        info.status = p[0];
+        info.conn_handle = read_u16(p + 1) & 0x0FFF;
+        return true;
+
     case EVT_COMMAND_COMPLETE: // num packets, opcode, status, ...
         if (params_len < 4)
             return false;
@@ -129,6 +139,17 @@ bool ble_hci_parse_event(const uint8_t *pkt, size_t len, BleHciEventInfo &info,
     case EVT_LE_META:
         if (params_len < 1)
             return false;
+        if (p[0] == LE_SUBEVT_CONN_COMPLETE)
+        {
+            if (params_len < 4)
+                return false;
+            if (p[1] == 0)
+            {
+                info.conn_complete = true;
+                info.conn_handle = read_u16(p + 2) & 0x0FFF;
+            }
+            return true;
+        }
         if (p[0] != LE_SUBEVT_ADV_REPORT)
             return true;
         return parse_adv_reports(p + 1, params_len - 1u, info, sink, ctx);
@@ -136,6 +157,46 @@ bool ble_hci_parse_event(const uint8_t *pkt, size_t len, BleHciEventInfo &info,
     default:
         return true;
     }
+}
+
+bool ble_parse_mac(const char *text, uint8_t out[6])
+{
+    if (text == nullptr || out == nullptr)
+        return false;
+    uint8_t bytes[6] = {};
+    int nibbles = 0;
+    for (const char *p = text; *p != '\0'; ++p)
+    {
+        const char c = *p;
+        if (c == ':' || c == '-' || c == ' ')
+            continue;
+        uint8_t v = 0;
+        if (c >= '0' && c <= '9')
+            v = static_cast<uint8_t>(c - '0');
+        else if (c >= 'a' && c <= 'f')
+            v = static_cast<uint8_t>(c - 'a' + 10);
+        else if (c >= 'A' && c <= 'F')
+            v = static_cast<uint8_t>(c - 'A' + 10);
+        else
+            return false;
+        if (nibbles >= 12)
+            return false;
+        bytes[nibbles / 2] = static_cast<uint8_t>((bytes[nibbles / 2] << 4) | v);
+        nibbles++;
+    }
+    if (nibbles != 12)
+        return false;
+    bool all_zero = true;
+    for (int i = 0; i < 6; i++)
+    {
+        if (bytes[i] != 0)
+            all_zero = false;
+    }
+    if (all_zero)
+        return false;
+    for (int i = 0; i < 6; i++)
+        out[i] = bytes[i];
+    return true;
 }
 
 size_t ble_hci_cmd_reset(uint8_t *out)
@@ -170,4 +231,54 @@ size_t ble_hci_cmd_le_set_scan_enable(uint8_t *out, bool enable)
 {
     const uint8_t params[2] = {static_cast<uint8_t>(enable ? 1 : 0), 0x00};
     return build_command(out, BLE_HCI_OP_LE_SET_SCAN_ENABLE, params, sizeof(params));
+}
+
+size_t ble_hci_cmd_le_set_adv_params(uint8_t *out, bool connectable)
+{
+    // 20 ms (0x0020) for ADV_IND; 100 ms (0x00A0) minimum for ADV_NONCONN_IND.
+    const uint16_t interval = connectable ? 0x0020 : 0x00A0;
+    const uint8_t adv_type = connectable ? 0x00 : 0x03;
+    const uint8_t params[15] = {
+        static_cast<uint8_t>(interval & 0xFF), static_cast<uint8_t>(interval >> 8),
+        static_cast<uint8_t>(interval & 0xFF), static_cast<uint8_t>(interval >> 8),
+        adv_type,
+        0x00, // own address: public (configured as remote's MAC at boot)
+        0x00, // peer address type
+        0x00, 0x00, 0x00, 0x00, 0x00, 0x00, // peer address
+        0x07, // channels 37, 38, 39
+        0x00, // allow scan/connect from any
+    };
+    return build_command(out, BLE_HCI_OP_LE_SET_ADV_PARAMS, params, sizeof(params));
+}
+
+size_t ble_hci_cmd_le_set_xiaomi_wake_adv_data(uint8_t *out, const uint8_t tv_mac[6])
+{
+    // Captured Xiaomi "MI RC" MediaTek Wake-on-BLE advertisement (31 bytes).
+    const uint8_t params[32] = {
+        31,
+        0x02, 0x01, 0x05,                            // flags: limited discoverable, LE only
+        0x03, 0xFF, 0x00, 0x01,                      // manufacturer data, company 0x0100
+        0x06, 0x08, 'M', 'I', ' ', 'R', 'C',         // shortened local name
+        0x03, 0x02, 0x12, 0x18,                      // 16-bit service UUID: HID
+        0x04, 0x0D, 0x04, 0x05, 0x00,                // class of device: remote control
+        0x02, 0x0A, 0x00,                            // TX power 0 dBm
+        0x04, 0xFE, tv_mac[5], tv_mac[4], tv_mac[3], // Xiaomi wake: TV BT MAC tail reversed
+    };
+    return build_command(out, BLE_HCI_OP_LE_SET_ADV_DATA, params, sizeof(params));
+}
+
+size_t ble_hci_cmd_le_set_adv_enable(uint8_t *out, bool enable)
+{
+    const uint8_t params[1] = {static_cast<uint8_t>(enable ? 1 : 0)};
+    return build_command(out, BLE_HCI_OP_LE_SET_ADV_ENABLE, params, sizeof(params));
+}
+
+size_t ble_hci_cmd_disconnect(uint8_t *out, uint16_t handle)
+{
+    const uint8_t params[3] = {
+        static_cast<uint8_t>(handle & 0xFF),
+        static_cast<uint8_t>((handle >> 8) & 0x0F),
+        0x13, // Remote User Terminated Connection
+    };
+    return build_command(out, BLE_HCI_OP_DISCONNECT, params, sizeof(params));
 }

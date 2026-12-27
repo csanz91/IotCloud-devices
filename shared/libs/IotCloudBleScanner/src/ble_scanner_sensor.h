@@ -9,6 +9,7 @@
 #include <sensors/sensor.h>
 
 #include "ble_beacon.h"
+#include "ble_hci.h"
 
 // Passive scan timing. BLE and Wi-Fi share one radio: a 50% duty cycle keeps
 // MQTT responsive. Raise the window (up to the interval) to hear more packets
@@ -34,6 +35,7 @@ public:
     // Starts the BT controller and the continuous scan. Call once, only when
     // the device is provisioned.
     void begin_scanning();
+    void init(char *mqtt_header, EspMQTTClient *mqtt_client) override;
     void loop() override;
 
     // True once the scan is running and MQTT has stayed connected for
@@ -85,6 +87,40 @@ private:
     std::atomic<uint32_t> _command_result{0}; // 1 << 24 | opcode << 8 | status
     std::atomic<uint32_t> _last_adv_ms{0};
     std::atomic<uint32_t> _queue_drops{0};
+
+#ifdef BLE_ENABLE_WAKE
+    enum class WakeState : uint8_t
+    {
+        Idle,
+        SetParams,
+        SetData,
+        StartAdv,
+        Advertising,
+        StopAdv,
+        Disconnect,
+    };
+
+    static constexpr uint32_t WAKE_ADV_DURATION_MS = 3000;
+    static constexpr uint32_t REBOOT_DELAY_MS = 1000;
+
+    uint8_t _wake_remote_mac[6] = {};
+    bool _has_wake_remote_mac = false;
+    uint8_t _wake_tv_mac[6] = {};
+    bool _wake_connectable = true;
+    WakeState _wake_state = WakeState::Idle;
+    bool _wake_step_sent = false;
+    uint32_t _wake_step_ms = 0;
+    bool _pending_reboot = false;
+    uint32_t _reboot_after_ms = 0;
+    std::atomic<uint16_t> _wake_conn_handle{BLE_HCI_CONN_HANDLE_NONE};
+
+    void load_wake_remote_mac();
+    void on_wake_remote_mac(const String &payload);
+    void on_wake_tv(const String &payload);
+    void run_wake(uint32_t now_ms);
+    bool send_wake_step();
+    void maybe_reboot(uint32_t now_ms);
+#endif
 
     void run_init(uint32_t now_ms);
     void restart_init(uint32_t now_ms, const __FlashStringHelper *reason);

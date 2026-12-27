@@ -343,6 +343,88 @@ void test_hci_commands_are_encoded()
     TEST_ASSERT_EQUAL_UINT8_ARRAY(enable, cmd, sizeof(enable));
 }
 
+void test_parse_mac_accepts_valid_formats_and_rejects_bad()
+{
+    uint8_t mac[6] = {};
+    const uint8_t expected[6] = {0xAA, 0xBB, 0xCC, 0xDD, 0xEE, 0x01};
+
+    TEST_ASSERT_TRUE(ble_parse_mac("AA:BB:CC:DD:EE:01", mac));
+    TEST_ASSERT_EQUAL_UINT8_ARRAY(expected, mac, 6);
+
+    TEST_ASSERT_TRUE(ble_parse_mac("aa-bb-cc-dd-ee-01", mac));
+    TEST_ASSERT_EQUAL_UINT8_ARRAY(expected, mac, 6);
+
+    TEST_ASSERT_TRUE(ble_parse_mac("AABBCCDDEE01", mac));
+    TEST_ASSERT_EQUAL_UINT8_ARRAY(expected, mac, 6);
+
+    TEST_ASSERT_FALSE(ble_parse_mac("", mac));
+    TEST_ASSERT_FALSE(ble_parse_mac("00:00:00:00:00:00", mac));
+    TEST_ASSERT_FALSE(ble_parse_mac("AA:BB:CC:DD:EE", mac));
+    TEST_ASSERT_FALSE(ble_parse_mac("AA:BB:CC:DD:EE:01:00", mac));
+    TEST_ASSERT_FALSE(ble_parse_mac("AA:BB:CC:DD:EE:ZZ", mac));
+    TEST_ASSERT_FALSE(ble_parse_mac(nullptr, mac));
+}
+
+void test_hci_wake_commands_are_encoded()
+{
+    uint8_t cmd[BLE_HCI_MAX_COMMAND_LEN];
+
+    // Connectable ADV_IND at 20 ms (0x0020), public address, channels 37/38/39.
+    const uint8_t adv_params_conn[] = {
+        0x01, 0x06, 0x20, 0x0F,
+        0x20, 0x00, 0x20, 0x00,
+        0x00, 0x00, 0x00,
+        0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+        0x07, 0x00,
+    };
+    TEST_ASSERT_EQUAL(sizeof(adv_params_conn), ble_hci_cmd_le_set_adv_params(cmd, true));
+    TEST_ASSERT_EQUAL_UINT8_ARRAY(adv_params_conn, cmd, sizeof(adv_params_conn));
+
+    // Non-connectable ADV_NONCONN_IND at 100 ms (0x00A0).
+    TEST_ASSERT_EQUAL(sizeof(adv_params_conn), ble_hci_cmd_le_set_adv_params(cmd, false));
+    TEST_ASSERT_EQUAL_HEX8(0xA0, cmd[4]);
+    TEST_ASSERT_EQUAL_HEX8(0x03, cmd[8]);
+
+    // Xiaomi MI RC wake payload for TV BT MAC AA:BB:CC:11:22:33 -> tail FE 33 22 11.
+    const uint8_t tv_mac[6] = {0xAA, 0xBB, 0xCC, 0x11, 0x22, 0x33};
+    const uint8_t adv_data[] = {
+        0x01, 0x08, 0x20, 0x20, 31,
+        0x02, 0x01, 0x05,
+        0x03, 0xFF, 0x00, 0x01,
+        0x06, 0x08, 'M', 'I', ' ', 'R', 'C',
+        0x03, 0x02, 0x12, 0x18,
+        0x04, 0x0D, 0x04, 0x05, 0x00,
+        0x02, 0x0A, 0x00,
+        0x04, 0xFE, 0x33, 0x22, 0x11,
+    };
+    TEST_ASSERT_EQUAL(sizeof(adv_data), ble_hci_cmd_le_set_xiaomi_wake_adv_data(cmd, tv_mac));
+    TEST_ASSERT_EQUAL_UINT8_ARRAY(adv_data, cmd, sizeof(adv_data));
+
+    const uint8_t adv_enable[] = {0x01, 0x0A, 0x20, 0x01, 0x01};
+    TEST_ASSERT_EQUAL(sizeof(adv_enable), ble_hci_cmd_le_set_adv_enable(cmd, true));
+    TEST_ASSERT_EQUAL_UINT8_ARRAY(adv_enable, cmd, sizeof(adv_enable));
+
+    const uint8_t disc[] = {0x01, 0x06, 0x04, 0x03, 0x40, 0x00, 0x13};
+    TEST_ASSERT_EQUAL(sizeof(disc), ble_hci_cmd_disconnect(cmd, 0x0040));
+    TEST_ASSERT_EQUAL_UINT8_ARRAY(disc, cmd, sizeof(disc));
+}
+
+void test_hci_conn_and_disconnect_events()
+{
+    // LE Meta Connection Complete (subevent 0x01), status 0, handle 0x0040.
+    const uint8_t conn[] = {0x04, 0x3E, 0x04, 0x01, 0x00, 0x40, 0x00};
+    BleHciEventInfo info;
+    TEST_ASSERT_TRUE(ble_hci_parse_event(conn, sizeof(conn), info, nullptr, nullptr));
+    TEST_ASSERT_TRUE(info.conn_complete);
+    TEST_ASSERT_EQUAL_HEX16(0x0040, info.conn_handle);
+
+    // Disconnection Complete (0x05), status 0, handle 0x0040, reason 0x13.
+    const uint8_t disc[] = {0x04, 0x05, 0x04, 0x00, 0x40, 0x00, 0x13};
+    TEST_ASSERT_TRUE(ble_hci_parse_event(disc, sizeof(disc), info, nullptr, nullptr));
+    TEST_ASSERT_TRUE(info.disconnect_complete);
+    TEST_ASSERT_EQUAL_HEX16(0x0040, info.conn_handle);
+}
+
 int main()
 {
     UNITY_BEGIN();
@@ -367,5 +449,8 @@ int main()
     RUN_TEST(test_hci_rejects_truncated_report);
     RUN_TEST(test_hci_command_complete_and_status);
     RUN_TEST(test_hci_commands_are_encoded);
+    RUN_TEST(test_parse_mac_accepts_valid_formats_and_rejects_bad);
+    RUN_TEST(test_hci_wake_commands_are_encoded);
+    RUN_TEST(test_hci_conn_and_disconnect_events);
     return UNITY_END();
 }
