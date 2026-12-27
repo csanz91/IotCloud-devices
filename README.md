@@ -66,7 +66,6 @@ IotCloud-devices/
 ├── IotCloud_thermostat/         # DS18B20-based thermostat
 ├── IotCloud_madrid_thermostat/  # Madrid thermostat relay (separate temperature sensor)
 ├── IotCloud_thermostat_subsensor/  # Thermostat subsensor
-├── IotCloud_unifi_motion_light/ # UniFi Protect motion-triggered light
 ├── IotCloud_washing_machine/    # Washing machine monitor
 ├── IotCloud-despacho/           # Multi-sensor office device
 ├── shared/libs/IotCloudBleScanner/  # BLE presence scanner sensor, shared by devices
@@ -110,7 +109,7 @@ Each firmware README gives the board target, manufacturer where known, build and
 
 ### Firmware projects without a confirmed deployment
 
-Five of the 25 firmware projects have no matching device registry entry or MQTT model announcement. The OTA column shows files present on the server. The separate Madrid Salon relay runs Espruino on probable Shelly 1 hardware.
+Four of the 24 firmware projects have no matching device registry entry or MQTT model announcement. The OTA column shows files present on the server. The separate Madrid Salon relay runs Espruino on probable Shelly 1 hardware.
 
 | Project documentation | Firmware model | MCU | OTA images | Firmware source |
 | --- | --- | --- | --- | --- |
@@ -118,7 +117,6 @@ Five of the 25 firmware projects have no matching device registry entry or MQTT 
 | [SI7021 temperature and humidity sensor](IotCloud_si7021/README.md) | `SI7021` | ESP8266 | — | [IotCloud_si7021.ino](IotCloud_si7021/IotCloud_si7021.ino) |
 | [SONOFF Dual R3 Lite BLE scanner](IotCloud_sonoff_dual_r3_lite_ble/README.md) | `SONOFF_DUAL_R3_LITE_BLE` | ESP32 | `v1.1.0` | [IotCloud_sonoff_dual_r3_lite_ble.cpp](IotCloud_sonoff_dual_r3_lite_ble/src/IotCloud_sonoff_dual_r3_lite_ble.cpp) |
 | [SONOFF Dual R3 Lite thermostat](IotCloud_sonoff_dual_r3_lite_thermostat/README.md) | `SONOFF_DUAL_R3_LITE_THERMOSTAT` | ESP32 | 7 images, latest `v1.2.1` | [IotCloud_sonoff_dual_r3_lite_thermostat.cpp](IotCloud_sonoff_dual_r3_lite_thermostat/src/IotCloud_sonoff_dual_r3_lite_thermostat.cpp) |
-| [UniFi motion-triggered light](IotCloud_unifi_motion_light/README.md) | `NODEMCU_UNIFI_MOTION_LIGHT` | ESP8266 | — | [IotCloud_unifi_motion_light.cpp](IotCloud_unifi_motion_light/src/IotCloud_unifi_motion_light.cpp) |
 
 ### Legacy and unmatched devices
 
