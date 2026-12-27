@@ -60,7 +60,8 @@ The firmware does not subscribe to `aux/setToggle` or the old typo endpoint
 
 ## Movement Semantics
 
-- Movement is time-based. The firmware does not track absolute blind position.
+- Movement is time-based. Since `v1.1.0` the firmware also estimates the
+  absolute position; see [Position](#position).
 - Any movement command received while the blind is already moving stops the
   blind.
   - Example: while opening, publishing `50` stops movement.
@@ -95,6 +96,29 @@ Possible payloads:
 
 The app should use this topic to show current movement state and to update
 controls after a timed auto-stop or manual stop.
+
+## Position
+
+Since `v1.1.0` the firmware publishes its estimated position, retained, to:
+
+```text
+{mqtt_header}{sensor_id}/value
+```
+
+The payload is a whole number from `0` (closed) to `100` (open), updated when
+the blind stops, not during travel. The topic is absent until the position is
+known.
+
+An external position sensor can correct the estimate without moving the motor
+by publishing a number from `0` to `100`, **non-retained**, to:
+
+```text
+{mqtt_header}{sensor_id}/aux/syncPosition
+```
+
+The firmware updates `value` and does not publish `aux/movement`. It ignores
+syncs while moving or waiting to reverse, invalid payloads, and any sync in the
+first 5 seconds after connecting to MQTT.
 
 ## Configurable Settings
 
@@ -256,8 +280,8 @@ Payload: true
   `aux/setMovement`.
 - Do not publish to `aux/setToggle` or `aux/setToogle`; the current firmware
   endpoint is `aux/setMovement`.
-- The current firmware publishes movement state, but does not publish live
-  position or a command acknowledgement for the new percentage actions.
+- The current firmware publishes movement state and the position after each
+  stop, but not live position during travel or a command acknowledgement for the new percentage actions.
 - Do not use `stop` or `toggle` as stop. The current stop payload is numeric
   `0`.
 - Settings are runtime subscriptions. Persisting user settings is an app/backend

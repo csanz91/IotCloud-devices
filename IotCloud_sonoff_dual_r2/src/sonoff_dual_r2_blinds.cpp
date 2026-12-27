@@ -42,7 +42,10 @@ void SonoffDualR2Blinds::init(char *mqtt_header, EspMQTTClient *mqtt_client)
     subscribe_timing(mqtt_client, "aux/fullCloseTime", &_full_close_time);
     subscribe_timing(mqtt_client, "aux/fullOpenCommandTime", &_full_open_command_time);
     subscribe_status_led_setting(mqtt_client);
+    _connected_at = millis();
+    subscribe_position(mqtt_client);
     publish_movement();
+    publish_position();
 }
 
 void SonoffDualR2Blinds::loop()
@@ -131,6 +134,56 @@ void SonoffDualR2Blinds::subscribe_status_led_setting(EspMQTTClient *mqtt_client
                                    digitalWrite(_status_led_pin, HIGH);
                                }
                            });
+}
+
+void SonoffDualR2Blinds::subscribe_position(EspMQTTClient *mqtt_client)
+{
+    char constructed_topic[128] = "";
+    construct_topic(constructed_topic, sizeof(constructed_topic), "aux/syncPosition");
+    mqtt_client->subscribe(constructed_topic, [&](const String &payload)
+                           { handle_sync_position(payload); });
+
+    // Our own retained value, to recover the position after a reboot.
+    construct_topic(constructed_topic, sizeof(constructed_topic), "value");
+    mqtt_client->subscribe(constructed_topic, [&](const String &payload)
+                           { restore_position(payload); });
+}
+
+// Corrects the position estimate only: it must never touch the relays or
+// publish aux/movement, which would trigger another camera measurement.
+void SonoffDualR2Blinds::handle_sync_position(const String &payload)
+{
+    if (_direction != STOPPED || _pending_direction != STOPPED ||
+        millis() - _connected_at < SYNC_IGNORE_AFTER_CONNECT_MS)
+    {
+        return;
+    }
+
+    String text = payload;
+    text.trim();
+    float percent = 0.0f;
+    if (!BlindPosition::parse(text.c_str(), &percent))
+    {
+        return;
+    }
+
+    _position.set(percent);
+    publish_position();
+}
+
+void SonoffDualR2Blinds::restore_position(const String &payload)
+{
+    // Also skips the echo of every value published by this device.
+    if (_position.known() || !_can_restore_position)
+    {
+        return;
+    }
+
+    float percent = 0.0f;
+    if (BlindPosition::parse(payload.c_str(), &percent))
+    {
+        _position.set(percent);
+    }
 }
 
 void SonoffDualR2Blinds::handle_command(const String &payload)
@@ -232,6 +285,7 @@ void SonoffDualR2Blinds::start_movement(Direction direction, unsigned long durat
 
 void SonoffDualR2Blinds::energize(Direction direction, unsigned long duration)
 {
+    _can_restore_position = false;
     _direction = direction;
     _movement_duration = duration;
     _movement_started_at = millis();
@@ -247,6 +301,11 @@ void SonoffDualR2Blinds::stop_movement()
     {
         _last_direction = _direction;
         _stopped_at = millis();
+        bool opening = _direction == OPENING;
+        _position.moved(opening,
+                        _stopped_at - _movement_started_at,
+                        opening ? _full_open_time : _full_close_time,
+                        opening ? _full_open_command_time : _full_close_time);
     }
     _direction = STOPPED;
     _movement_duration = 0;
@@ -256,6 +315,8 @@ void SonoffDualR2Blinds::stop_movement()
 
     if (was_moving)
     {
+        // Position first, so it is up to date when "stopped" arrives.
+        publish_position();
         publish_movement();
     }
 }
@@ -280,6 +341,18 @@ void SonoffDualR2Blinds::publish_movement()
     char constructed_topic[128] = "";
     construct_topic(constructed_topic, sizeof(constructed_topic), "aux/movement");
     _mqtt_client->publish(constructed_topic, movement, true);
+}
+
+void SonoffDualR2Blinds::publish_position()
+{
+    if (!_position.known() || _mqtt_client == nullptr || !_mqtt_client->isConnected())
+    {
+        return;
+    }
+
+    char constructed_topic[128] = "";
+    construct_topic(constructed_topic, sizeof(constructed_topic), "value");
+    _mqtt_client->publish(constructed_topic, String(_position.rounded()), true);
 }
 
 void SonoffDualR2Blinds::apply_relays()

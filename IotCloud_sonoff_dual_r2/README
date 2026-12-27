@@ -6,7 +6,7 @@ Two relays drive a motorized blind with local wall-switch control.
 
 - **Firmware model** `SONOFF_DUAL_R2`
 - **Hardware** ESP8285. SONOFF Dual R2 with a 1 MB ESP8285 build target.
-- **Arduino build** [`esp8285_1m`](platformio.ini), configured version [`v1.0.7`](platformio.ini)
+- **Arduino build** [`esp8285_1m`](platformio.ini), configured version [`v1.1.0`](platformio.ini)
 
 **Registry and broker snapshot** 19 November 2026, 07:10 CET.
 
@@ -71,6 +71,28 @@ The firmware publishes retained movement status on:
 `{mqtt_header}{sensor_id}/aux/movement`
 
 Possible movement payloads are `opening`, `closing`, and `stopped`.
+
+## Position
+
+The firmware estimates the position from motor run time and publishes it,
+retained, as a whole percentage on `{mqtt_header}{sensor_id}/value` (`0` closed,
+`100` open) each time the blind stops. Nothing is published until the position
+is known, which takes a full open/close, a sync, or a value retained from
+before a reboot. A reboot during a movement restores the position from before
+that movement.
+
+`aux/syncPosition` corrects the estimate without moving the motor. Send it
+**non-retained**, as a number from `0` to `100`. It updates `value` and never
+publishes `aux/movement`. It is ignored when:
+
+- the blind is moving, or waiting to reverse;
+- the payload is malformed or out of range;
+- the device connected to MQTT less than 5 seconds ago. The MQTT client does
+  not expose the retained flag, and this is when retained messages arrive.
+
+`aux/setMovement` stays relative: a sync does not change how long it runs.
+
+Host tests: `pio test -e native`.
 
 ## Settings
 
