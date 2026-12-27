@@ -14,18 +14,26 @@ Open the Clock sensor’s settings, choose a **Light style** number and tap **Sa
 
 | Value | Style | Appearance |
 | --- | --- | --- |
-| 0 | Rainbow | The original slowly cycling rainbow. This is the default. |
-| 1 | Matrix | Green digital rain falls down each column at its own speed, with bright white-green heads and fading trails. |
-| 2 | Flame | Flickering fire in red, orange and yellow rises through the digits. |
-| 3 | Chime | Amber with a soft brightness wave rolling across the digits. Every 10 seconds a bright glow sweeps left to right. |
+| 0 | Rainbow | The original slowly cycling rainbow. This is the default. It ignores the chosen colour. |
+| 1 | Chime | The chosen colour with a soft brightness wave rolling across the digits. Every 10 seconds a brighter, whiter glow sweeps left to right. |
+| 2 | Heartbeat | A calm, slow pulse in the chosen colour, 50 beats a minute. Each beat swells gently from the centre of the face outwards, a little stronger in the middle, then the whole face fades back smoothly. |
+| 3 | Scanner | A soft bright bar sweeps from side to side over dimmed digits, spilling into the neighbouring pixels and leaving a fading trail behind it. |
 
-Each digit is a 3 × 5 grid of pixels filled row by row, so Matrix, Flame and Chime work from each pixel's column and row on the face, not its position along the strip. Rainbow still runs along the strip as before. The palettes avoid pink and purple. The dimmest pixels stay at about a quarter of full brightness, so digits remain readable.
+When a digit changes, it rolls like a drum. The old digit leaves through the bottom as the new one drops in from the top, speeding up and slowing down over 0.9 seconds and crossfading between rows. When several digits change together (09:59 to 10:00), each digit to the left starts 0.11 seconds later, like an odometer. It applies to every style, and the first time shown after boot or after switching on appears without a roll. The timing is `ROLL_DURATION_MS` and `ROLL_STAGGER_MS` in [`seven_seg_clock.cpp`](src/seven_seg_clock.cpp).
+
+Each digit is a 3 × 5 grid of pixels filled row by row, so Chime, Heartbeat and Scanner work from each pixel's column and row on the face, not its position along the strip. Rainbow still runs along the strip as before.
 
 The app saves the choice on the retained sensor topic `aux/lightStyle`, so the clock receives it again on reconnect. New registrations get the setting from the firmware during setup. For an already registered clock receiving an OTA update, merge the `lightStyle` entry from [the firmware metadata](src/seven_seg_clock.cpp) into the sensor’s existing `sensorMetadata.settings` array so the app can display it. Preserve the saved `initialBrightness` value.
 
+### Colour
+
+The clock registers as an `ledRGB` sensor, so the app shows a colour picker. Chime, Heartbeat and Scanner use the chosen colour, which is amber until one is picked. The app publishes the colour on the retained topic `aux/setColor` as `AARRGGBB` (alpha is ignored), and other clients can send `RRGGBB` or `#RRGGBB`. The clock echoes it on the retained topic `aux/color`. The colour is lost on reboot until the retained `aux/setColor` arrives again.
+
+An already registered clock keeps its old sensor type, so change its `sensorType` from `led` to `ledRGB` in the database.
+
 ## LED wiring and FastLED pin numbering
 
-- **LEDs** 60 WS2811 pixels (4 digits × 15), GRB order, data on NodeMCU pin **D1 (GPIO5)**.
+- **LEDs** 60 WS2811 pixels (4 digits × 15), RGB order (firmware before v1.6.3 wrongly used GRB, which swapped red and green), data on NodeMCU pin **D1 (GPIO5)**.
 - **Digit order** The strip runs left to right. At `10:46`, pixels 0–14 show `1`, 15–29 show `0`, 30–44 show `4`, and 45–59 show `6`.
 - **Code** `_data_pin = D1` in [`seven_seg_clock.h`](src/seven_seg_clock.h). The Arduino `D1` constant expands to raw GPIO5, which matches FastLED's default raw GPIO numbering.
 - **Don't use** `FASTLED_ESP8266_NODEMCU_PIN_ORDER` with bare numbers like `1`.

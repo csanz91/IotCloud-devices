@@ -19,11 +19,18 @@ private:
     static constexpr int _digit_rows = 5;
     static constexpr int _digit_gap = 1; // virtual blank column between digits, for smooth sweeps
 
-    enum class Style : uint8_t { Rainbow, Matrix, Flame, Chime, Count };
+    enum class Style : uint8_t { Rainbow, Chime, Heartbeat, Scanner, Count };
     Style _style = Style::Rainbow;
+    CRGB _color = CRGB(255, 140, 10); // set from the app; amber until then
+    char _color_text[9] = "";
     uint32_t _last_frame_ms = 0;
     bool _display_lit = false;
     int _last_tick = -1;
+    int8_t _shown[_digit_count] = {-1, -1, -1, -1};        // digit currently shown, -1 = none yet
+    int8_t _rolling_from[_digit_count] = {-1, -1, -1, -1}; // digit rolling out, -1 = no roll
+    uint32_t _roll_start_ms[_digit_count] = {0, 0, 0, 0};
+    bool _rolling = false;
+
     uint32_t _chime_start_ms = 0;
     bool _chime_active = false;
 
@@ -40,8 +47,13 @@ private:
 
     static const uint8_t *_chars[10];
 
+    bool glyph_lit(int digit, int row, int col) const;
+    uint8_t drum_level(int old_digit, int new_digit, int strip_row, int col) const;
+    void set_color(const String &payload);
     CRGB pixel_color(uint8_t pixel, uint8_t x, uint8_t y, uint32_t now_ms) const;
-    void draw_time(const tm &local, uint32_t now_ms);
+    static int roll_position(uint32_t elapsed);
+    // Returns true while a digit is rolling.
+    bool draw_time(const int (&digits)[_digit_count], uint32_t now_ms);
 
 public:
     Seven_Seg_Clock(
