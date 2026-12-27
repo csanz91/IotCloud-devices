@@ -71,6 +71,12 @@ void SonoffDualR3Blinds::loop()
 
     _blinds.tick(now, up, down);
     apply_outputs();
+
+    const BlindsDirection press = _blinds.take_switch_press();
+    if (press != BlindsDirection::STOPPED)
+    {
+        report_manual(press == BlindsDirection::OPENING ? "up" : "down");
+    }
 }
 
 void SonoffDualR3Blinds::set_toggle_state(ToggleState toggle_state)

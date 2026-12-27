@@ -37,6 +37,7 @@ void GENERIC_SWITCH::loop() {
 
   if (!reading && !_mem_switch_state_1) {
     GENERIC_SWITCH::set_state(!state);
+    report_manual(state ? "true" : "false");
     _mem_switch_state_1 = true;
   }
 

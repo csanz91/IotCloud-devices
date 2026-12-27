@@ -180,6 +180,14 @@ void BlindsController::switch_pressed(BlindsDirection direction, uint32_t now)
     }
 
     request(direction, _config.switch_max_movement_ms, Source::SWITCH, now);
+    _switch_press = direction;
+}
+
+BlindsDirection BlindsController::take_switch_press()
+{
+    const BlindsDirection press = _switch_press;
+    _switch_press = BlindsDirection::STOPPED;
+    return press;
 }
 
 void BlindsController::switch_released(BlindsDirection direction, uint32_t now)

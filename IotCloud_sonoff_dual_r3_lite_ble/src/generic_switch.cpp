@@ -46,6 +46,7 @@ void GENERIC_TOOGLE::loop()
         if (reading == _initial_reading)
         {
             GENERIC_TOOGLE::set_state(!state);
+            report_manual(state ? "true" : "false");
         }
         _mem_switch_state_1 = false;
     }

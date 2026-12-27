@@ -204,6 +204,23 @@ void test_switch_press_moves_until_release_not_a_fixed_time()
     assert_dir(BlindsDirection::STOPPED, sim.dir(), "stopped after release");
 }
 
+void test_only_accepted_switch_presses_are_reported()
+{
+    Sim sim;
+    sim.up_pressed = true;
+    sim.run(1000);
+    assert_dir(BlindsDirection::OPENING, sim.blinds.take_switch_press(), "press");
+    assert_dir(BlindsDirection::STOPPED, sim.blinds.take_switch_press(), "reported once");
+
+    sim.up_pressed = false;
+    sim.run(1000);
+    assert_dir(BlindsDirection::STOPPED, sim.blinds.take_switch_press(), "release");
+
+    sim.blinds.command_movement(-50.0f, sim.now);
+    sim.run(1000);
+    assert_dir(BlindsDirection::STOPPED, sim.blinds.take_switch_press(), "remote");
+}
+
 void test_down_switch_moves_until_release()
 {
     Sim sim;
@@ -888,6 +905,7 @@ int main(int, char **)
     UNITY_BEGIN();
 
     RUN_TEST(test_switch_press_moves_until_release_not_a_fixed_time);
+    RUN_TEST(test_only_accepted_switch_presses_are_reported);
     RUN_TEST(test_down_switch_moves_until_release);
     RUN_TEST(test_press_is_accepted_only_after_debounce_time);
     RUN_TEST(test_held_switch_is_capped_by_safety_timeout);

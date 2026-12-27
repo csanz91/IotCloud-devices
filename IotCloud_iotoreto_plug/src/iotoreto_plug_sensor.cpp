@@ -355,6 +355,7 @@ void IotoretoPlugSensor::handle_button()
     if (!pressed && _button_was_pressed) {
         _button_was_pressed = false;
         set_state(!_state);
+        report_manual(_state ? "true" : "false");
     }
 }
 

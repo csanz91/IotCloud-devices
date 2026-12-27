@@ -57,6 +57,7 @@ void GENERIC_TOOGLE::loop()
     {
         _switch_stable_state = reading;
         set_state(!state);
+        report_manual(state ? "true" : "false");
     }
 }
 

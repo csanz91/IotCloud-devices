@@ -106,6 +106,9 @@ public:
     bool relay_down() const { return _active == BlindsDirection::CLOSING; }
     BlindsDirection direction() const { return _active; }
     bool switch_lockout() const { return _lockout; }
+    // Direction of the last accepted wall switch press, or STOPPED if there
+    // was none since the previous call.
+    BlindsDirection take_switch_press();
 
     uint32_t movement_duration(BlindsDirection direction, float percent) const;
 
@@ -146,6 +149,8 @@ private:
     uint32_t _stopped_at = 0;
     uint32_t _last_relay_change = 0;
     bool _relay_changed_once = false;
+
+    BlindsDirection _switch_press = BlindsDirection::STOPPED;
 
     bool _lockout = false;
     bool _released_tracking = false;
