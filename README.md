@@ -60,7 +60,7 @@ IotCloud-devices/
 ├── IotCloud_sonoff_dual_r3/     # Sonoff Dual R3 (blinds control)
 ├── IotCloud_sonoff_dual_r3_madrid/  # Sonoff Dual R3 variant (2 switches, presence, BLE scanner)
 ├── IotCloud_sonoff_dual_r3_lite_ble/  # Sonoff Dual R3 Lite: BLE presence scanner + 2 switches
-├── IotCloud_sonoff_dual_r3_lite_thermostat/  # Sonoff Dual R3 Lite: DS18B20 thermostat, relay 2 as dry contact
+├── IotCloud_sonoff_dual_r3_lite_thermostat/  # Sonoff Dual R3 Lite: DS18B20 thermostat, heating on relay 1
 ├── IotCloud_sonoff_plug/        # Sonoff S26 smart plug
 ├── IotCloud_sonoff_rf/          # Sonoff RF controller
 ├── IotCloud_thermostat/         # DS18B20-based thermostat
@@ -309,9 +309,10 @@ humidity to the thermostat's MQTT topics. The relay device restarts after 15
 minutes without IoTCloud connectivity.
 
 #### IotCloud_sonoff_dual_r3_lite_thermostat
-Same thermostat on a modified Sonoff Dual R3 Lite: relay 1 removed, relay 2
-(GPIO14) used as a dry contact (OUT1/OUT2) for the heating call, DS18B20 on
-GPIO17. The relay is active-high. See its README for wiring.
+Same thermostat on a Sonoff Dual R3 Lite: relay 1 (GPIO27) is the heating output,
+DS18B20 on TX2 (GPIO17). The relay is active-high. The Habitaciones unit keeps the
+factory relays; the Comedor unit has relay 2 removed and relay 1 as a dry contact.
+See its README for wiring.
 
 ---
 
