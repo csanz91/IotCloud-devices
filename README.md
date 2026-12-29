@@ -63,6 +63,9 @@ IotCloud-devices/
 ├── IotCloud_sonoff_dual_r3_lite_thermostat/  # Sonoff Dual R3 Lite: DS18B20 thermostat, heating on relay 1
 ├── IotCloud_sonoff_plug/        # Sonoff S26 smart plug
 ├── IotCloud_sonoff_rf/          # Sonoff RF controller
+├── IotCloud_teruel_atico_thermostat/  # Teruel Atico SI7021 thermostat
+├── IotCloud_teruel_garaje/      # Teruel garage door and garden gate controller
+├── IotCloud_teruel_weather/     # Teruel outdoor SHT2x weather station
 ├── IotCloud_thermostat/         # DS18B20-based thermostat
 ├── IotCloud_madrid_thermostat/  # Madrid thermostat relay (separate temperature sensor)
 ├── IotCloud_thermostat_subsensor/  # Thermostat subsensor
@@ -107,12 +110,15 @@ Each firmware README gives the board target, manufacturer where known, build and
 | [SONOFF RF Bridge R2](IotCloud_sonoff_rf/README) | `SONOFF_RF` | ESP8285 | Madrid `4cebd6f7-28d8` (offline) |
 | [Teruel SONOFF Dual R3 Lite lights and BLE scanners](IotCloud_sonoff_dual_r3_lite_ble/README.md) | `SONOFF_DUAL_R3_LITE_BLE` | ESP32 | Teruel `1c9c49e8-1f84`, `dcd7d6d6-cdc0` |
 | [Teruel SONOFF Dual R3 Lite thermostats](IotCloud_sonoff_dual_r3_lite_thermostat/README.md) | `SONOFF_DUAL_R3_LITE_THERMOSTAT` | ESP32 | Teruel `a4c049e8-1f84` (Habitaciones), `1067661a-d6b8` (Comedor) |
+| [Teruel Atico thermostat](IotCloud_teruel_atico_thermostat/README.md) | `TERUEL_ATICO_THERMOSTAT` | ESP8266 | Teruel `bcddc29e-0cd8` |
+| [Teruel garage and garden gate](IotCloud_teruel_garaje/README.md) | `TERUEL_GARAJE` | ESP8266 | Teruel `18fe349b-1e5b` |
+| [Teruel outdoor weather station](IotCloud_teruel_weather/README.md) | `TERUEL_WEATHER` | ESP8266 | Teruel `5ccf7fd3-d9f8` |
 | [Madrid thermostat subsensor](IotCloud_thermostat_subsensor/README.md) | `THERMOSTAT_SUBSENSOR` | ESP8266 | Madrid `18fe349d-6861` |
 | [Washing machine notifier and start button](IotCloud_washing_machine/README.md) | `WASHING_MACHINE` | ESP8266 | Madrid `bcddc224-98c8` (offline) |
 
 ### Firmware projects without a confirmed deployment
 
-Three of the 24 firmware projects have no matching device registry entry. The OTA column shows files present on the server. The separate Madrid Salon relay runs Espruino on probable Shelly 1 hardware.
+Three of the 26 firmware projects have no matching device registry entry. The OTA column shows files present on the server. The separate Madrid Salon relay runs Espruino on probable Shelly 1 hardware.
 
 | Project documentation | Firmware model | MCU | OTA images | Firmware source |
 | --- | --- | --- | --- | --- |
@@ -126,9 +132,6 @@ Three of the 24 firmware projects have no matching device registry entry. The OT
 | --- | --- | --- |
 | [Madrid Salon light relay](docs/legacy-devices/README.md#madrid-salon-light-relay) | `b4e62d55-444c` | Connected |
 | [Madrid Sebastian voice assistant](docs/legacy-devices/README.md#madrid-sebastian-voice-assistant) (`CHASQUI`, ESP32-S3) | `Sebastian` | Offline |
-| [Teruel garage and garden gate](docs/legacy-devices/README.md#teruel-garage-and-garden-gate) | `18fe349b-1e5b` | Connected |
-| [Teruel outdoor weather station](docs/legacy-devices/README.md#teruel-outdoor-weather-station) | `5ccf7fd3-d9f8` | Connected |
-| [Teruel Atico thermostat](docs/legacy-devices/README.md#teruel-atico-thermostat) | `bcddc29e-0cd8` | Connected |
 
 ### Integration and data records
 
