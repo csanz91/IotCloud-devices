@@ -2,15 +2,11 @@
 
 **Registry and broker snapshot** 19 November 2026, 07:10 CET.
 
-The Espruino script names below refer to the sibling `espruino/projects/` checkout. The registry model is blank for the remaining legacy Espruino device still in use. Its firmware version comes from the database. MQTT sessions establish current connectivity.
+The Espruino script names below refer to the sibling `espruino/projects/` checkout. All four formerly active Espruino devices were migrated to Arduino (`IotCloud-arduino-lib` `1.4.0`) on 29 December 2026; only Sebastian (`CHASQUI`, maintained in a separate repository) remains unmatched in this repo.
 
-## Madrid Salon light relay
+## Migrated Madrid Salon light relay
 
-Probable Shelly 1 with an ESP8266-family MCU. The DB model is blank. The matching sensor suffix is `switch` in `shelly_salorn.js`. The [Arduino Shelly 1 project](../../IotCloud_shelly1/README) has no current registry match.
-
-| Location | DB room | DB display name | Registered sensors | Reported firmware | Arduino lib | OTA target | MQTT |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| Madrid | Salon | `b4e62d55-444c` | Salon (light/light_switch) | `1.0` in DB | — | — | Connected. DB status still offline. |
+Migrated from Espruino `2v01` (`shelly_salorn.js` on a Shelly 1 with ESP8266EX + 2 MB Winbond W25Q16 flash running the 1 MB `DOUT` layout) to Arduino ([`IotCloud_shelly1`](../../IotCloud_shelly1/README), model `SHELLY1`, `v1.1.0`, library `1.4.0`) via remote Wi-Fi OTA (`tools/espruino_to_arduino_ota.py --flash-mb 1`) on 29 December 2026. Preserves sensor `b4e62d55-444c_switch` and ports the GPIO5 mains-noise burst detection onto an `IRAM_ATTR` interrupt + 10 ms `Ticker`.
 
 ## Migrated Teruel garage and garden gate
 

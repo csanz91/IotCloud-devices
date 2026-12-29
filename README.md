@@ -103,6 +103,7 @@ Each firmware README gives the board target, manufacturer where known, build and
 | [Yeah! RGB letter lamp](IotCloud_letters_lamp/README.md) | `RGB_RAINBOW` | ESP8266 | Madrid `2cf43279-f454` (offline) |
 | [Madrid heating relay](IotCloud_madrid_thermostat/README.md) | `MADRID_SUBSENSOR_THERMOSTAT` | ESP8266 | Madrid `cc50e30a-1d4c` |
 | [Teruel main door controller](IotCloud_puerta_principal/README.md) | `PUERTA_PRINCIPAL` | ESP8266 | Teruel `cc50e356-892d` |
+| [Madrid Salon Shelly 1 light relay](IotCloud_shelly1/README) | `SHELLY1` | ESP8266 | Madrid `b4e62d55-444c` |
 | [Teruel SONOFF Dual R2 blinds controller](IotCloud_sonoff_dual_r2/README) | `SONOFF_DUAL_R2` | ESP8285 | Teruel `dc4f2297-577e` |
 | [Zaragoza SONOFF Dual R3 blinds controllers](IotCloud_sonoff_dual_r3/README.md) | `SONOFF_DUAL_R3` | ESP32 | Zaragoza `b8d61a62-ef50`, `b8d61a62-efa8`, `b8d61a66-4d90`, `b8d61a66-687c` |
 | [Madrid SONOFF Dual R3 lights and presence](IotCloud_sonoff_dual_r3_madrid/README.md) | `SONOFF_DUAL_R3_MADRID` | ESP32 | Madrid `2415d6d6-cdc0` |
@@ -118,11 +119,10 @@ Each firmware README gives the board target, manufacturer where known, build and
 
 ### Firmware projects without a confirmed deployment
 
-Three of the 26 firmware projects have no matching device registry entry. The OTA column shows files present on the server. The separate Madrid Salon relay runs Espruino on probable Shelly 1 hardware.
+Two of the 26 firmware projects have no matching device registry entry. The OTA column shows files present on the server.
 
 | Project documentation | Firmware model | MCU | OTA images | Firmware source |
 | --- | --- | --- | --- | --- |
-| [Shelly 1 relay](IotCloud_shelly1/README) | `SHELLY1` | ESP8285 | — | [IotCloud_shelly1.cpp](IotCloud_shelly1/src/IotCloud_shelly1.cpp) |
 | [SI7021 temperature and humidity sensor](IotCloud_si7021/README.md) | `SI7021` | ESP8266 | — | [IotCloud_si7021.ino](IotCloud_si7021/IotCloud_si7021.ino) |
 | [ESP32 DS18B20 thermostat](IotCloud_thermostat/README.md) | `ESP32_DS18B20_THERMOSTAT` | ESP32 | 7 images, latest `v1.3.5` | [IotCloud_thermostat.cpp](IotCloud_thermostat/src/IotCloud_thermostat.cpp) |
 
@@ -130,7 +130,6 @@ Three of the 26 firmware projects have no matching device registry entry. The OT
 
 | Device documentation | DB display name | MQTT |
 | --- | --- | --- |
-| [Madrid Salon light relay](docs/legacy-devices/README.md#madrid-salon-light-relay) | `b4e62d55-444c` | Connected |
 | [Madrid Sebastian voice assistant](docs/legacy-devices/README.md#madrid-sebastian-voice-assistant) (`CHASQUI`, ESP32-S3) | `Sebastian` | Offline |
 
 ### Integration and data records

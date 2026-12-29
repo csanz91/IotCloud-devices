@@ -5,24 +5,24 @@
 Single light relay with an external wall-switch input.
 
 - **Firmware model** `SHELLY1`
-- **Hardware** ESP8285. Shelly 1. This Arduino target uses the ESP8285 2 MB profile.
-- **Arduino build** [`esp8285_2m`](platformio.ini), configured version [`v1.0.0`](platformio.ini)
+- **Hardware** Shelly 1 (ESP8266EX with 2 MB Winbond W25Q16 flash `0xef 0x4015`, running the 1 MB `DOUT` 40 MHz flash layout inherited from Espruino)
+- **Arduino build** [`esp8285_1m`](platformio.ini) (`eagle.flash.1m.ld`, `DOUT`, EEPROM at `0x0FB000`), version `v1.1.0`, `IotCloud-arduino-lib` `1.4.0`
 
-**Registry and broker snapshot** 19 November 2026, 09:01 CET.
+**Migrated** 29 December 2026 via remote Wi-Fi OTA (`tools/espruino_to_arduino_ota.py --flash-mb 1`) from Espruino `2v01` (`shelly_salorn.js`).
 
-No matching database record or MQTT model announcement was found. No images found on the OTA server.
-
-Madrid’s [Salon relay](../docs/legacy-devices/README.md#madrid-salon-light-relay) is a probable hardware match. Its current device record has a blank model and matches the separate Espruino script.
+| Location | DB room | DB display name | Registered sensors | Reported firmware | Arduino lib | IP |
+| --- | --- | --- | --- | --- | --- | --- |
+| Madrid | Salon | `b4e62d55-444c` | `b4e62d55-444c_switch` (`Salon`, `light` / `light_switch`) | `v1.1.0` | `1.4.0` | `192.168.0.64` |
 
 [Device inventory index](../README.md#device-inventory)
 
-Single-relay Shelly 1 firmware for the IotCloud platform.
+## Pin mapping & behaviour
 
-Pin mapping:
+- **GPIO4:** Active-HIGH relay output (driven `LOW` before enabling `OUTPUT`).
+- **GPIO5:** Shelly `SW` input (`INPUT`), handled via an `IRAM_ATTR` `CHANGE` interrupt porting `shelly_salorn.js`'s mains-noise burst detection (3 edges with `<20 ms` gaps, `50 us` glitch floor, `255 ms` lockout). A 10 ms `Ticker` applies manual toggles immediately so the wall switch stays responsive even during Wi-Fi/MQTT outages.
+- **GPIO2:** Status/OTA LED pin (unused on Shelly 1, avoids colliding with `GPIO0`).
+- **GPIO14:** Configured as `IOTCLOUD_RESET_PIN` and driven strongly `HIGH` in `setup()` (unconnected on Shelly 1; prevents false credential wipes after network outages while keeping remote MQTT `reset` available).
+- **Offline watchdog:** 15-minute offline restart timeout.
 
-- GPIO4: relay output
-- GPIO5: Shelly SW input, used as an external sticky switch
-- GPIO0: status LED and IotCloud setup/reset pin
-
-The Shelly SW terminal is a mains-capable input. Follow the Shelly wiring and
+The Shelly `SW` terminal is a mains-capable input. Follow the Shelly wiring and
 electrical-safety requirements when connecting an external switch.
