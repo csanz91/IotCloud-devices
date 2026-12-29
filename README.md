@@ -516,7 +516,7 @@ void loop() {
 Sensor (Base)
 ├── AnalogSensor          - Numeric values (temperature, humidity, CO2)
 ├── SwitchSensor          - Binary on/off states
-├── Toogle                - Motorized control (up/down/stop)
+├── Toggle                - Motorized control (up/down/stop)
 ├── Thermostat            - Temperature control with setpoint
 ├── LedSensor             - LED strip control with brightness
 └── Notifier              - Push notification sender

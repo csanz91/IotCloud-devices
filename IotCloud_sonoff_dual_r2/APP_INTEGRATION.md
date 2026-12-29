@@ -55,8 +55,8 @@ The firmware clamps finite values outside `-100..100`. Malformed and non-finite
 payloads are ignored. Non-zero movements whose computed duration is below
 `250 ms` are ignored.
 
-The firmware does not subscribe to `aux/setToggle` or the old typo endpoint
-`aux/setToogle`. Use `aux/setMovement`.
+The firmware does not subscribe to `aux/setToggle`. Use
+`aux/setMovement`.
 
 ## Movement Semantics
 
@@ -278,8 +278,8 @@ Payload: true
 
 - Do not publish percentage commands to `setState`; this device uses
   `aux/setMovement`.
-- Do not publish to `aux/setToggle` or `aux/setToogle`; the current firmware
-  endpoint is `aux/setMovement`.
+- Do not publish to `aux/setToggle`; the current firmware endpoint is
+  `aux/setMovement`.
 - The current firmware publishes movement state and the position after each
   stop, but not live position during travel or a command acknowledgement for the new percentage actions.
 - Do not use `stop` or `toggle` as stop. The current stop payload is numeric

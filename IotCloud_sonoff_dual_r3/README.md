@@ -87,8 +87,7 @@ timings are not persisted on the device: the backend has to republish them.
 
 Differences from the Dual R2 `APP_INTEGRATION.md`: this device also accepts
 `aux/setToggle`, publishes `aux/switchLockout`, has no status LED setting, and
-defaults `fullOpenTime` to 20000. Firmware ≤ v1.0.4 used `aux/setToogle`; the
-backend switches the endpoint with a per-device flag after the OTA.
+defaults `fullOpenTime` to 20000.
 
 ## Tests
 
