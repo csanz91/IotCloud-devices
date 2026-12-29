@@ -6,13 +6,16 @@ Two light relays and a passive BLE presence scanner for an entryway.
 
 - **Firmware model** `SONOFF_DUAL_R3_LITE_BLE`
 - **Hardware** ESP32. SONOFF Dual R3 Lite.
-- **Arduino build** [`esp32dev`](platformio.ini), configured version [`v1.1.0`](platformio.ini)
+- **Arduino build** [`esp32dev`](platformio.ini), configured version [`v1.3.0`](platformio.ini)
 
-**Registry and broker snapshot** 19 November 2026, 09:01 CET.
+**Registry and broker snapshot** 28 December 2026, 21:39 CET.
 
-No matching database record or MQTT model announcement was found. The OTA server has `v1.1.0`. The release table lists `v1.2.0`, for which no image was found in the model directory.
+| Location | DB room | DB display name | Registered sensors | Reported firmware | Arduino lib | OTA target | MQTT |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Teruel | Entrada, Comedor | `1c9c49e8-1f84` | Luz entrada (switch, Entrada), Luz Entreplanta (switch, Comedor), BLE presence (ble_scanner) | `v1.3.0` via MQTT | `1.4.0` | `v1.3.0` | Connected |
+| Teruel | Garaje | `dcd7d6d6-cdc0` | Luz Porche (switch), Luz planta abajo (switch), BLE presence (ble_scanner) | `v1.3.0` via MQTT | `1.4.0` | `v1.3.0` | Connected |
 
-The existing installation notes refer to an entryway unit. Its current database name and location could not be verified.
+The units were registered on 25 December (`1c9c49e8-1f84`) and 26 December 2026 (`dcd7d6d6-cdc0`). The OTA server has `v1.1.0`, `v1.2.1` and `v1.3.0`.
 
 [Device inventory index](../README.md#device-inventory)
 

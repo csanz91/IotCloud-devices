@@ -78,7 +78,9 @@ IotCloud-devices/
 
 ## Device inventory
 
-**Registry and broker snapshot** 19 November 2026, 09:07 CET. IotCloud had 29 registered physical devices. Of these, 26 were directly connected (15 Madrid, 7 Teruel, 4 Zaragoza) and 3 were offline, all in Madrid. The database had 44 device records in total, including integrations, data feeds, the demo and monitoring records.
+**Registry and broker snapshot** 28 December 2026, 21:39 CET. IotCloud had 31 registered physical devices. Of these, 23 were directly connected (10 Madrid, 9 Teruel, 4 Zaragoza) and 8 were offline, all in Madrid. Some devices are switched off when not in use, so offline here does not mean faulty. The database had 50 device records in total, including integrations, data feeds, the demo and monitoring records.
+
+The tables in this section are from that snapshot. Each firmware README has its own snapshot date, and most are still from 19 November 2026.
 
 Each firmware README gives the board target, manufacturer where known, build and reported versions, database display names, rooms and sensors. The firmware configured in the source can differ from the version a device reports. For live status, use the broker session. Retained topics and historical database events can outlive a connection.
 
@@ -86,45 +88,45 @@ Each firmware README gives the board target, manufacturer where known, build and
 
 | Project documentation | Firmware model | MCU | Location and DB display name |
 | --- | --- | --- | --- |
-| [Despacho multisensor](IotCloud-despacho/README.md) | `Despacho` | ESP8266 | Madrid `2cf43279-f068` |
-| [Seven-segment LED clock](IotCloud_7seg_clock/README.md) | `7SEG_CLOCK` | ESP8266 | Madrid `2cf43251-230e` |
-| [Bedroom eight-button keypad](IotCloud_8button_keypad/README.md) | `ESP32_8Button_Keypad` | ESP32-C3 | Madrid `Bedroom Keypad Device` |
+| [Despacho multisensor](IotCloud-despacho/README.md) | `Despacho` | ESP8266 | Madrid `2cf43279-f068` (offline) |
+| [Seven-segment LED clock](IotCloud_7seg_clock/README.md) | `7SEG_CLOCK` | ESP8266 | Madrid `2cf43251-230e` (offline) |
+| [Bedroom eight-button keypad](IotCloud_8button_keypad/README.md) | `ESP32_8Button_Keypad` | ESP32-C3 | Madrid `Bedroom Keypad Device` (offline) |
 | [Madrid outdoor temperature sensor](IotCloud_ds18b20/README.md) | `MAD_WEATHER_STATION` | ESP8266 | Madrid `2cf43279-f968` |
-| [Athom power-monitoring plug](IotCloud_iotoreto_plug/README.md) | `IOTORETO_PLUG` | ESP8285H16 | Madrid `007007fb-c921` (offline), `007007fb-dc33` |
+| [Athom power-monitoring plug](IotCloud_iotoreto_plug/README.md) | `IOTORETO_PLUG` | ESP8285H16 | Madrid `007007fb-dc33` |
 | [Baño LD2410 light controller](IotCloud_ld2410/README) | `ESP8266_LD2410` | ESP8266 family | Madrid `2cf43214-6d41` |
 | [Cocina LD2410 light controller](IotCloud_ld2410_TH10/README) | `ESP8266_LD2410_TH10` | ESP8285 | Madrid `807d3a32-e1a5` |
 | [Salon LD2410 and light sensor](IotCloud_ld2410_light/README) | `ESP8266_LD2410_LIGHT` | ESP8266 | Madrid `bcddc224-879f` |
 | [Salon Central LD2410 light controller](IotCloud_ld2410_salon_central/README) | `ESP8266_LD2410_SALON_CENTRAL` | ESP8266 | Madrid `2cf4327a-732c` |
-| [Yeah! RGB letter lamp](IotCloud_letters_lamp/README.md) | `RGB_RAINBOW` | ESP8266 | Madrid `2cf43279-f454` |
+| [Yeah! RGB letter lamp](IotCloud_letters_lamp/README.md) | `RGB_RAINBOW` | ESP8266 | Madrid `2cf43279-f454` (offline) |
 | [Madrid heating relay](IotCloud_madrid_thermostat/README.md) | `MADRID_SUBSENSOR_THERMOSTAT` | ESP8266 | Madrid `cc50e30a-1d4c` |
 | [Teruel main door controller](IotCloud_puerta_principal/README.md) | `PUERTA_PRINCIPAL` | ESP8266 | Teruel `cc50e356-892d` |
 | [Teruel SONOFF Dual R2 blinds controller](IotCloud_sonoff_dual_r2/README) | `SONOFF_DUAL_R2` | ESP8285 | Teruel `dc4f2297-577e` |
 | [Zaragoza SONOFF Dual R3 blinds controllers](IotCloud_sonoff_dual_r3/README.md) | `SONOFF_DUAL_R3` | ESP32 | Zaragoza `b8d61a62-ef50`, `b8d61a62-efa8`, `b8d61a66-4d90`, `b8d61a66-687c` |
 | [Madrid SONOFF Dual R3 lights and presence](IotCloud_sonoff_dual_r3_madrid/README.md) | `SONOFF_DUAL_R3_MADRID` | ESP32 | Madrid `2415d6d6-cdc0` |
 | [SONOFF smart plug](IotCloud_sonoff_plug/README.md) | `SONOFF_PLUG` | ESP8266 family | Madrid `84f3ebb0-d899` (offline) |
-| [SONOFF RF Bridge R2](IotCloud_sonoff_rf/README) | `SONOFF_RF` | ESP8285 | Madrid `4cebd6f7-28d8` |
-| [Teruel bedrooms thermostat](IotCloud_thermostat/README.md) | `ESP32_DS18B20_THERMOSTAT` | ESP32 | Teruel `20d74dbf-713c` |
+| [SONOFF RF Bridge R2](IotCloud_sonoff_rf/README) | `SONOFF_RF` | ESP8285 | Madrid `4cebd6f7-28d8` (offline) |
+| [Teruel SONOFF Dual R3 Lite lights and BLE scanners](IotCloud_sonoff_dual_r3_lite_ble/README.md) | `SONOFF_DUAL_R3_LITE_BLE` | ESP32 | Teruel `1c9c49e8-1f84`, `dcd7d6d6-cdc0` |
+| [Teruel SONOFF Dual R3 Lite thermostats](IotCloud_sonoff_dual_r3_lite_thermostat/README.md) | `SONOFF_DUAL_R3_LITE_THERMOSTAT` | ESP32 | Teruel `a4c049e8-1f84` (Habitaciones), `1067661a-d6b8` (Comedor) |
 | [Madrid thermostat subsensor](IotCloud_thermostat_subsensor/README.md) | `THERMOSTAT_SUBSENSOR` | ESP8266 | Madrid `18fe349d-6861` |
 | [Washing machine notifier and start button](IotCloud_washing_machine/README.md) | `WASHING_MACHINE` | ESP8266 | Madrid `bcddc224-98c8` (offline) |
 
 ### Firmware projects without a confirmed deployment
 
-Four of the 24 firmware projects have no matching device registry entry or MQTT model announcement. The OTA column shows files present on the server. The separate Madrid Salon relay runs Espruino on probable Shelly 1 hardware.
+Three of the 24 firmware projects have no matching device registry entry. The OTA column shows files present on the server. The separate Madrid Salon relay runs Espruino on probable Shelly 1 hardware.
 
 | Project documentation | Firmware model | MCU | OTA images | Firmware source |
 | --- | --- | --- | --- | --- |
 | [Shelly 1 relay](IotCloud_shelly1/README) | `SHELLY1` | ESP8285 | — | [IotCloud_shelly1.cpp](IotCloud_shelly1/src/IotCloud_shelly1.cpp) |
 | [SI7021 temperature and humidity sensor](IotCloud_si7021/README.md) | `SI7021` | ESP8266 | — | [IotCloud_si7021.ino](IotCloud_si7021/IotCloud_si7021.ino) |
-| [SONOFF Dual R3 Lite BLE scanner](IotCloud_sonoff_dual_r3_lite_ble/README.md) | `SONOFF_DUAL_R3_LITE_BLE` | ESP32 | `v1.1.0` | [IotCloud_sonoff_dual_r3_lite_ble.cpp](IotCloud_sonoff_dual_r3_lite_ble/src/IotCloud_sonoff_dual_r3_lite_ble.cpp) |
-| [SONOFF Dual R3 Lite thermostat](IotCloud_sonoff_dual_r3_lite_thermostat/README.md) | `SONOFF_DUAL_R3_LITE_THERMOSTAT` | ESP32 | 7 images, latest `v1.2.1` | [IotCloud_sonoff_dual_r3_lite_thermostat.cpp](IotCloud_sonoff_dual_r3_lite_thermostat/src/IotCloud_sonoff_dual_r3_lite_thermostat.cpp) |
+| [ESP32 DS18B20 thermostat](IotCloud_thermostat/README.md) | `ESP32_DS18B20_THERMOSTAT` | ESP32 | 7 images, latest `v1.3.5` | [IotCloud_thermostat.cpp](IotCloud_thermostat/src/IotCloud_thermostat.cpp) |
 
 ### Legacy and unmatched devices
 
 | Device documentation | DB display name | MQTT |
 | --- | --- | --- |
 | [Madrid Salon light relay](docs/legacy-devices/README.md#madrid-salon-light-relay) | `b4e62d55-444c` | Connected |
+| [Madrid Sebastian voice assistant](docs/legacy-devices/README.md#madrid-sebastian-voice-assistant) (`CHASQUI`, ESP32-S3) | `Sebastian` | Offline |
 | [Teruel garage and garden gate](docs/legacy-devices/README.md#teruel-garage-and-garden-gate) | `18fe349b-1e5b` | Connected |
-| [Teruel Comedor thermostat](docs/legacy-devices/README.md#teruel-comedor-thermostat) | `5ccf7f2c-eaad` | Connected |
 | [Teruel outdoor weather station](docs/legacy-devices/README.md#teruel-outdoor-weather-station) | `5ccf7fd3-d9f8` | Connected |
 | [Teruel Atico thermostat](docs/legacy-devices/README.md#teruel-atico-thermostat) | `bcddc29e-0cd8` | Connected |
 
@@ -134,24 +136,30 @@ These entries are represented in the database. Adapter connectivity describes th
 
 | Location | DB display name | DB model | Connection or source |
 | --- | --- | --- | --- |
-| Demo Home | `Virtual Smart Hub` | `Virtual Device Suite` | Automation Runner MQTT adapter |
+| Demo Home | `Virtual Smart Hub` | `Virtual Device Suite` | Virtual Devices MQTT adapter |
 | Health Check | `healthcheck` | — | Synthetic monitoring record |
-| Madrid | `Bedroom Automation` | `Embedded Virtual Switches` | Automation Runner MQTT adapter |
+| Madrid | `Bedroom Automation` | `Embedded Virtual Switches` | Virtual Devices MQTT adapter |
 | Madrid | `Electricity` | `energy` | Energy record without sensors |
 | Madrid | `Electricity` | `energy` | Energy data feed |
-| Madrid | `Home Alone` | `Embedded Virtual Switches` | Automation Runner MQTT adapter |
-| Madrid | `Madrid` | `Embedded Virtual Lights` | Automation Runner MQTT adapter |
-| Madrid | `Madrid Automations` | `Embedded Virtual Switches` | Automation Runner MQTT adapter |
-| Madrid | `Madrid Vacuum` | `Roborock V1` | Automation Runner MQTT adapter |
-| Madrid | `Pi-hole Control` | `Embedded Virtual Pi-hole` | Automation Runner MQTT adapter |
-| Madrid | `Power Meter` | `Embedded Virtual Power Meter` | Automation Runner MQTT adapter |
+| Madrid | `Home Alone` | `Embedded Virtual Switches` | Virtual Devices MQTT adapter |
+| Madrid | `Madrid` | `Embedded Virtual Lights` | Virtual Devices MQTT adapter |
+| Madrid | `Madrid Automations` | `Embedded Virtual Switches` | Virtual Devices MQTT adapter |
+| Madrid | `Madrid Vacuum` | `Roborock V1` | Virtual Devices MQTT adapter |
+| Madrid | `Pi-hole Control` | `Embedded Virtual Pi-hole` | Virtual Devices MQTT adapter |
+| Madrid | `Power Meter` | `Embedded Virtual Power Meter` | Virtual Devices MQTT adapter |
 | Madrid | `weather_6c2cfb30-3260-11e9-800d-75a29fb7366b` | `weather` | AEMET data feed |
-| Teruel | `Garden door camera` | `camera_door` | Automation Runner MQTT adapter |
+| Teruel | `Entrance door camera` | `camera_door` | Virtual Devices MQTT adapter |
+| Teruel | `Garden door camera` | `camera_door` | Virtual Devices MQTT adapter |
+| Teruel | `Garden gate camera` | `camera_door` | Virtual Devices MQTT adapter |
+| Teruel | `Persiana Comedor camera` | `camera_blind` | Virtual Devices MQTT adapter |
 | Teruel | `Teruel` | — | Registry record without sensors or a live session |
+| Teruel | `Teruel Automations` | `Embedded Virtual Switches` | Virtual Devices MQTT adapter |
 | Teruel | `weather_3466d970-0b50-11e9-8205-a19b97cb10a7` | `weather` | AEMET data feed |
 
 ### Removed devices and firmware projects
 
+- **Teruel thermostats** `20d74dbf-713c` (Habitaciones, model `ESP32_DS18B20_THERMOSTAT`) and `5ccf7f2c-eaad` (Comedor, [Espruino](docs/legacy-devices/README.md#retired-teruel-comedor-thermostat)) were replaced by SONOFF Dual R3 Lite units in December 2026. Neither was in the device registry on 28 December.
+- **Madrid Athom plug** `007007fb-c921` (Despacho, model `IOTORETO_PLUG`) was offline in the 19 November snapshot and was no longer in the device registry on 28 December 2026.
 - **Teruel LD2410 devices** `bcddc224-8933` and `bcddc29e-1200` were removed from the device registry on 19 November 2026. Retained MQTT model messages were still visible. [Historical details](docs/legacy-devices/README.md#retired-teruel-ld2410-devices)
 
 - **Removed standalone projects** MH-Z19 CO₂ monitor (`CO2`), Hexaled panel (`HEXALED`), rotary encoder (`Rotary`), SI7021 + MH-Z19 (`SI7021_CO2`) and SI7021 with OLED (`SI7021_OLED`). Despacho still uses its own CO₂ sensor and Hexaled panel. The OTA server still has Rotary images `v1.0.1`, `v1.0.2` and `v1.0.3`.
